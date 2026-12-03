@@ -1,9 +1,8 @@
 // Uber MA gateway provider for pi.
 //
-// Routes Anthropic and OpenAI models through the MA gateway at
+// Routes Anthropic, OpenAI, and Gemini models through the MA gateway at
 // genai-api.uberinternal.com. Patches globalThis.fetch to swap
-// x-api-key → Authorization: Bearer for Anthropic requests (the
-// gateway rejects x-api-key).
+// API-key headers → Authorization: Bearer for Anthropic and Google requests.
 const ORG_ID = "7f16e5ad-3a7c-4a43-93e6-9ed48a74d96e";
 const GATEWAY = "https://genai-api.uberinternal.com";
 const GATEWAY_V1 = `${GATEWAY}/v1`;
@@ -13,7 +12,7 @@ const WEB_SEARCH_SOURCES_INCLUDE = "web_search_call.action.sources";
 const ANTHROPIC_WEB_SEARCH_TYPE = "web_search_20250305";
 const ANTHROPIC_WEB_SEARCH_MAX_USES = 5;
 const MODEL_TARGETS = {
-	sol: { provider: "openai", id: "gpt-6.1-sol" },
+	sol: { provider: "openai", id: "gpt-6.2-sol" },
 	terra: { provider: "openai", id: "gpt-6.1-terra" },
 	luna: { provider: "openai", id: "gpt-6-luna" },
 	opus: { provider: "anthropic", id: "claude-opus-5-5" },
@@ -156,7 +155,10 @@ globalThis.fetch = async (input, init = {}) => {
 		init?.headers || (input instanceof Request ? input.headers : {}),
 	);
 	if (!headers.has("authorization")) {
-		const token = headers.get("x-api-key") || process.env.ANTHROPIC_API_KEY;
+		const token =
+			headers.get("x-api-key") ||
+			headers.get("x-goog-api-key") ||
+			process.env.ANTHROPIC_API_KEY;
 		if (token) {
 			headers.set("Authorization", `Bearer ${token}`);
 		}
@@ -245,13 +247,37 @@ export default function (pi) {
 		],
 	});
 
+	pi.registerProvider("google", {
+		baseUrl: GATEWAY_V1,
+		apiKey: "!usso -ussh genai-api -print",
+		headers: HEADERS,
+		models: [
+			{
+				id: "gemini-4-neon",
+				name: "Gemini 4 Neon",
+				api: "google-generative-ai",
+				reasoning: true,
+				thinkingLevelMap: {
+					off: null,
+					minimal: null,
+					xhigh: "xhigh",
+					max: null,
+				},
+				input: ["text", "image"],
+				cost: { input: 3, output: 15, cacheRead: 0.15, cacheWrite: 0 },
+				contextWindow: 1048576,
+				maxTokens: 65536,
+			},
+		],
+	});
+
 	pi.registerProvider("openai", {
 		baseUrl: GATEWAY_V1,
 		apiKey: "!usso -ussh genai-api -print",
 		headers: HEADERS,
 		models: [
 			{
-				id: "gpt-6.2-sol",
+				id: MODEL_TARGETS.sol.id,
 				name: "GPT-6.2 Sol",
 				api: "openai-responses",
 				reasoning: true,
@@ -278,21 +304,6 @@ export default function (pi) {
 				},
 				input: ["text", "image"],
 				cost: { input: 8, output: 40, cacheRead: 0.4, cacheWrite: 10 },
-				contextWindow: 272000,
-				maxTokens: 128000,
-			},
-			{
-				id: MODEL_TARGETS.sol.id,
-				name: "GPT-6.1 Sol",
-				api: "openai-responses",
-				reasoning: true,
-				thinkingLevelMap: {
-					off: "low",
-					minimal: "low",
-					max: "max",
-				},
-				input: ["text", "image"],
-				cost: { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
 				contextWindow: 272000,
 				maxTokens: 128000,
 			},

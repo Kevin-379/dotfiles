@@ -39,11 +39,11 @@ test("model aliases route to registered physical models and preserve thinking le
 		["openai/sol", "openai/terra", "openai/luna", "anthropic/opus", "router/coding"],
 	);
 	for (const [alias, model] of [
-		["openai/sol", { provider: "openai", id: "gpt-6.1-sol", api: "openai-responses" }],
+		["openai/sol", { provider: "openai", id: "gpt-6.2-sol", api: "openai-responses" }],
 		["openai/terra", { provider: "openai", id: "gpt-6.1-terra", api: "openai-responses" }],
 		["openai/luna", { provider: "openai", id: "gpt-6-luna", api: "openai-responses" }],
 		["anthropic/opus", { provider: "anthropic", id: "claude-opus-5-5", api: "anthropic-messages" }],
-		["router/coding", { provider: "openai", id: "gpt-6.1-sol", api: "openai-responses" }],
+		["router/coding", { provider: "openai", id: "gpt-6.2-sol", api: "openai-responses" }],
 	] as const) {
 		const definition = aliases.get(alias);
 		assert.deepEqual(
@@ -61,10 +61,10 @@ test("model aliases route to registered physical models and preserve thinking le
 
 test("model aliases reject missing targets", () => {
 	const { aliases, modelRegistry, models } = setup();
-	models.delete("openai/gpt-6.1-sol");
+	models.delete("openai/gpt-6.2-sol");
 	assert.throws(
 		() => aliases.get("router/coding").route({ thinkingLevel: "high" }, { modelRegistry }),
-		{ message: "Alias router/coding: model openai/gpt-6.1-sol not found" },
+		{ message: "Alias router/coding: model openai/gpt-6.2-sol not found" },
 	);
 });
 
@@ -76,6 +76,17 @@ test("web search hooks handle virtual selections and physical models", () => {
 	];
 	for (const model of selections) {
 		const ctx = { model, modelRegistry };
+		if (model.api === "google-generative-ai") {
+			assert.equal(
+				handlers.get("before_provider_request")({ payload: { model: model.id } }, ctx),
+				undefined,
+			);
+			assert.equal(
+				handlers.get("before_agent_start")({ systemPrompt: "Original prompt" }, ctx),
+				undefined,
+			);
+			continue;
+		}
 		const anthropic = model.provider === "anthropic";
 		assert.deepEqual(
 			handlers.get("before_provider_request")({ payload: { model: "physical-model" } }, ctx),
