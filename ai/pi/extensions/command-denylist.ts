@@ -151,7 +151,7 @@ export default function commandDenylistExtension(pi: ExtensionAPI) {
 			}
 
 			log({ event: "approval-granted", command: params.command, reason: params.reason });
-			return bashTool.execute(toolCallId, { command: params.command }, signal, onUpdate);
+			return bashTool.execute(toolCallId, { command: params.command }, signal, onUpdate, ctx);
 		},
 	});
 

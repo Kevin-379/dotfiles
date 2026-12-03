@@ -49,8 +49,9 @@ export default function (pi: ExtensionAPI) {
 
 	pi.registerTool({
 		...bashTool,
-		execute: async (id, params, signal, onUpdate, _ctx) => {
-			return bashTool.execute(id, params, signal, onUpdate);
+		// ctx lets the bash tool export PI_SESSION_ID and friends to the command.
+		execute: async (id, params, signal, onUpdate, ctx) => {
+			return bashTool.execute(id, params, signal, onUpdate, ctx);
 		},
 	});
 }
