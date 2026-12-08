@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { uuidv7 } from "@earendil-works/pi-ai";
 import { complete } from "@earendil-works/pi-ai/compat";
-import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionContext, SessionEntry } from "@earendil-works/pi-coding-agent";
 
 const SUMMARY_TYPE = "branch-summary";
 const MODEL_PROVIDER = "openai";
@@ -49,6 +49,10 @@ function messagesFromEntries(entries: unknown[]): Message[] {
 		if (content) messages.push({ role: message.role, content });
 	}
 	return messages;
+}
+
+function countUserMessages(entries: SessionEntry[]): number {
+	return entries.filter((entry) => entry.type === "message" && entry.message.role === "user").length;
 }
 
 function parseSummaryState(value: unknown): SummaryState | undefined {
@@ -163,9 +167,16 @@ async function updateSummary(pi: ExtensionAPI, ctx: ExtensionContext, force = fa
 	const entries = ctx.sessionManager.getBranch();
 	const interval = summaryInterval();
 	const previous = latestSummary(entries);
+	if (!force) {
+		const userMessages = countUserMessages(entries);
+		const summarizedUserMessages = countUserMessages(entries.slice(0, previous.index + 1));
+		const firstSummaryDue = previous.index === -1 && userMessages > 0;
+		const intervalDue = Math.floor(userMessages / interval) > Math.floor(summarizedUserMessages / interval);
+		if (!firstSummaryDue && !intervalDue) return;
+	}
+
 	const newMessages = messagesFromEntries(entries.slice(previous.index + 1));
-	const newUserMessages = newMessages.filter((message) => message.role === "user").length;
-	if (newMessages.length === 0 || (!force && newUserMessages < interval)) return;
+	if (newMessages.length === 0) return;
 
 	const leafId = ctx.sessionManager.getLeafId();
 	inFlight = true;
@@ -264,9 +275,10 @@ export default function (pi: ExtensionAPI) {
 			}
 
 			if (!value || value === "show") {
+				const cadence = `Updates on the first user message and at multiples of ${interval}.`;
 				const message = state
-					? `${state.oneLine}\n${state.paragraph}\n\nEvery ${interval} user messages.`
-					: `No summary yet. Updates every ${interval} user messages.`;
+					? `${state.oneLine}\n${state.paragraph}\n\n${cadence}`
+					: `No summary yet. ${cadence}`;
 				ctx.ui.notify(message, "info");
 				return;
 			}
