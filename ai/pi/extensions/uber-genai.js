@@ -265,7 +265,7 @@ export default function (pi) {
 				},
 				input: ["text", "image"],
 				cost: { input: 3, output: 15, cacheRead: 0.15, cacheWrite: 0 },
-				contextWindow: 1048576,
+				contextWindow: 400000,
 				maxTokens: 65536,
 			},
 		],
