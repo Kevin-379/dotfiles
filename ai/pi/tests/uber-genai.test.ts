@@ -33,12 +33,14 @@ function setup() {
 }
 
 test("model aliases route to registered physical models and preserve thinking levels", () => {
-	const { aliases, modelRegistry } = setup();
+	const { aliases, modelRegistry, models } = setup();
+	assert.equal(models.has("openai/gpt-6.2-astra"), false);
 	assert.deepEqual(
 		[...aliases.keys()],
-		["openai/sol", "openai/terra", "openai/luna", "anthropic/opus", "router/coding"],
+		["openai/astra", "openai/sol", "openai/terra", "openai/luna", "anthropic/opus", "router/coding"],
 	);
 	for (const [alias, model] of [
+		["openai/astra", { provider: "openai", id: "gpt-6.3-astra", api: "openai-responses" }],
 		["openai/sol", { provider: "openai", id: "gpt-6.2-sol", api: "openai-responses" }],
 		["openai/terra", { provider: "openai", id: "gpt-6.1-terra", api: "openai-responses" }],
 		["openai/luna", { provider: "openai", id: "gpt-6-luna", api: "openai-responses" }],

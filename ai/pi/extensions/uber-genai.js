@@ -12,12 +12,14 @@ const WEB_SEARCH_SOURCES_INCLUDE = "web_search_call.action.sources";
 const ANTHROPIC_WEB_SEARCH_TYPE = "web_search_20250305";
 const ANTHROPIC_WEB_SEARCH_MAX_USES = 5;
 const MODEL_TARGETS = {
+	astra: { provider: "openai", id: "gpt-6.3-astra" },
 	sol: { provider: "openai", id: "gpt-6.2-sol" },
 	terra: { provider: "openai", id: "gpt-6.1-terra" },
 	luna: { provider: "openai", id: "gpt-6-luna" },
 	opus: { provider: "anthropic", id: "claude-opus-5-5" },
 };
 const MODEL_ALIASES = {
+	"openai/astra": MODEL_TARGETS.astra,
 	"openai/sol": MODEL_TARGETS.sol,
 	"openai/terra": MODEL_TARGETS.terra,
 	"openai/luna": MODEL_TARGETS.luna,
@@ -277,6 +279,22 @@ export default function (pi) {
 		headers: HEADERS,
 		models: [
 			{
+				id: MODEL_TARGETS.astra.id,
+				name: "GPT-6.3 Astra",
+				api: "openai-responses",
+				reasoning: true,
+				thinkingLevelMap: {
+					off: "low",
+					minimal: "low",
+					xhigh: "xhigh",
+					max: "max",
+				},
+				input: ["text", "image"],
+				cost: { input: 8, output: 40, cacheRead: 0.4, cacheWrite: 10 },
+				contextWindow: 272000,
+				maxTokens: 128000,
+			},
+			{
 				id: MODEL_TARGETS.sol.id,
 				name: "GPT-6.2 Sol",
 				api: "openai-responses",
@@ -288,22 +306,6 @@ export default function (pi) {
 				},
 				input: ["text", "image"],
 				cost: { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
-				contextWindow: 272000,
-				maxTokens: 128000,
-			},
-			{
-				id: "gpt-6.2-astra",
-				name: "GPT-6.2 Astra",
-				api: "openai-responses",
-				reasoning: true,
-				thinkingLevelMap: {
-					off: "low",
-					minimal: "low",
-					xhigh: "xhigh",
-					max: "max",
-				},
-				input: ["text", "image"],
-				cost: { input: 8, output: 40, cacheRead: 0.4, cacheWrite: 10 },
 				contextWindow: 272000,
 				maxTokens: 128000,
 			},
