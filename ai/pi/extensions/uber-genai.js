@@ -326,21 +326,6 @@ export default function (pi) {
 				maxTokens: 128000,
 			},
 			{
-				id: "gpt-6-astra",
-				name: "GPT-6 Astra",
-				api: "openai-responses",
-				reasoning: true,
-				thinkingLevelMap: {
-					off: "none",
-					minimal: null,
-					xhigh: "xhigh",
-				},
-				input: ["text", "image"],
-				cost: { input: 10, output: 50, cacheRead: 1, cacheWrite: 12.5 },
-				contextWindow: 272000,
-				maxTokens: 128000,
-			},
-			{
 				id: MODEL_TARGETS.luna.id,
 				name: "GPT-6 Luna",
 				api: "openai-responses",

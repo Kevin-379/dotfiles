@@ -12,13 +12,14 @@
   "packages": [
     "-npm:pi-token-speed",
     "npm:vim-motions-pi",
-    "-npm:@plannotator/pi-extension",
+    "npm:@plannotator/pi-extension",
     "-~/Personal/pi-powerline-footer",
     "npm:pi-context",
-    "npm:pi-hermes-memory",
-    "npm:pi-taskflow",
+    "-npm:pi-hermes-memory",
+    "-npm:pi-taskflow",
     "npm:pi-custom-compaction",
-    "npm:@clanker-code/pi-monitor"
+    "npm:@clanker-code/pi-monitor",
+    "git:github.com/nicobailon/pi-subagents@2f264cb047f66d08d6447d82be5cc4951f373012"
   ],
   "powerline": {
     "preset": "custom",
@@ -54,9 +55,36 @@
   "showLastPrompt": false,
   "tuiMode": "fullscreen",
   "fullscreenExitOutput": "resume-hint",
+  "subagents": {
+    "agentOverrides": {
+      "delegate": {
+        "machine": "local"
+      },
+      "evidence-auditor": {
+        "machine": "local"
+      },
+      "oracle": {
+        "machine": "local"
+      },
+      "researcher": {
+        "machine": "local"
+      },
+      "reviewer": {
+        "machine": "local"
+      },
+      "scout": {
+        "machine": "local"
+      },
+      "worker": {
+        "machine": "local"
+      }
+    }
+  },
   "extensionChangelogVersions": {
     "{\"source\":\"~/Personal/pi-powerline-footer\",\"scope\":\"user\"}": "0.15.1",
     "{\"source\":\"npm:pi-custom-compaction\",\"scope\":\"user\"}": "0.2.5",
-    "{\"source\":\"npm:@clanker-code/pi-monitor\",\"scope\":\"user\"}": "0.2.0"
+    "{\"source\":\"npm:@clanker-code/pi-monitor\",\"scope\":\"user\"}": "0.2.0",
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
+    "{\"source\":\"git:github.com/nicobailon/pi-subagents@2f264cb047f66d08d6447d82be5cc4951f373012\",\"scope\":\"user\"}": "0.90.0"
   }
 }
